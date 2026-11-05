@@ -1,0 +1,165 @@
+! === GitHub ===
+! Copilot network requests
+! * Prevents Copilot-generated commit messages 
+||api.individual.githubcopilot.com/$xhr,domain=github.com
+
+! -- https://github.com/ (Any logged-in GitHub page)
+! Header - "Chat with Copilot" icon next to search bar
+github.com##[data-testid="top-bar-actions"] > .hide-md:has([data-component="ActionMenu.Button"][class*=" CopilotMenu__"])
+! Header - Search bar - Copilot autocomplete suggestion
+github.com##[data-component="ActionList.Group"]:has([data-testid="quick-search-suggestion"][href="/copilot"])
+github.com##[data-component="ActionList.Divider"]:has(+ [data-component="ActionList.Group"] [data-testid="quick-search-suggestion"][href="/copilot"])
+! Header - Profile icon - Feature Preview - Organization Custom Instructions
+! * Only applies if feature is already disabled
+github.com##[id$="-tab-copilot_chat_custom_instructions"]:has(.octicon-eye-closed)
+! Left sidebar (≡) - Copilot button
+github.com##[data-testid="side-nav-menu-item-COPILOT"]
+! Left sidebar (≡) - MCP Registry
+github.com##[data-component="NavList.Item"][href="/mcp"]
+! Command Palette - Copilot
+! * "Command Palette" is enabled via "Feature Preview". Opens with Ctrl+K
+github.com##+js(json-edit-fetch-response, $.results[?@.action.path=="/copilot"], propsToMatch, /command_palette/jump_to_page_navigation)
+! * Backup cosmetic filter (Won't remove from autocomplete. Uses :remove() to fix arrow key navigation)
+github.com##command-palette-item[data-item-title="Copilot"]
+github.com##command-palette-item[data-item-title="Copilot"]:remove()
+! Copilot Chat sidebar panel
+! * Opens with Shift+D shortcut
+github.com##[data-component="SplitPageLayout.Sidebar"]:has(> [data-testid="copilot-code-view-side-panel"])
+
+! -- https://github.com/dashboard
+! Home feed - "Ask Copilot" prompt box
+github.com##.copilotPreview__container
+! Home feed (w/ New Dashboard Experience enabled) - Floating Copilot icon when hovering over pull request or issue.
+github.com##.DashboardListView-module__contextBubbleMenu__q0zmI:has(> button > svg.octicon-copilot)
+! Right sidebar - GitHub Copilot Day
+github.com##[partial-name="sidebar-nudge"]:has([data-test-selector="general_ipm_github_copilot_day_2026"])
+! Right sidebar - Copilot promo banner
+github.com##.DashboardBannerCopilotApp
+! Right sidebar - Changelog posts containing ai terms
+github.com##.dashboard-changelog .TimelineItem:has([href*="-agentic"], [href*="-ai-"], [href*="-claude"], [href*="-copilot"], [href*="-gemini"], [href*="-gpt-"], [href*="-grok"], [href*="-mcp-"], [href*="-model"], [href*="-opus"])
+
+! -- https://github.com/settings/copilot/features (Copilot features in account settings)
+! Promo banner for GitHub Copilot (Doesn't appear for all users)
+github.com##.start-copilot-banner
+! "Getting started" checklist section
+github.com##[data-testid="copilot-free-user-checklist"]
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/ (repository page)
+! "Agents" tab in repository navbar (desktop & mobile)
+! * Via https://www.reddit.com/r/uBlockOrigin/comments/1vkxr0j/comment/p2xake5/
+github.com##li:has(> [data-tab-item="agents"]):style(max-width: 0px !important; margin-left: calc(0px - var(--stack-gap-condensed,.5rem)) !important; visibility: hidden !important;)
+github.com##[data-component="ActionList.Item"]:has(> [data-tab-item="agents"])
+! "Ask Copilot about this repository" when repository has no README file (ex: https://github.com/easylist/easylistchina)
+! Might be limited to enterprise users with Copilot
+github.com##[class^="OverviewRepoFiles-module_"]:has([data-component="Blankslate"] .octicon-copilot)
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/blob/main/GenAI-Blocklist.txt (File view)
+! File header - "Ask Copilot about this file" button
+github.com###blob-view-header-copilot-icon
+! File header - Copilot button next to file size
+! * Does not appear for all users
+github.com##div:has(> [class*="CopilotPopover-module__copilotButton__"])
+! "Ask Copilot about this snippet" button that appears after selecting lines in file view
+github.com###copilot-button-container
+! "Copilot" section & separator in navbar action Menu (...)
+! * Use :remove() to fix arrow key navigation
+github.com##[data-component="ActionList.Group"]:has(> [aria-label="Copilot"])
+github.com##[data-component="ActionList.Group"]:has(> [aria-label="Copilot"]) + [data-component="ActionList.Divider"]
+github.com##[data-testid="copilot-menu-items"]:remove()
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/compare/main...reddit-rewrite (Pull request creation)
+! "Generate pull request title with Copilot" button
+github.com##[data-component="IconButton"]:has(> .octicon-copilot)
+
+! -- https://github.com/gorhill/uBlock/blob/master/src/js/resources/json-edit.js
+! Symbols pane - Copilot button 
+github.com##.prc-ButtonGroup-ButtonGroup-vFUrY:has([data-testid="copilot-ask-menu"])
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/issues/100
+! Right sidebar - Open in GitHub Copilot app
+github.com##body:not(:has([app-name="copilot-agents"])) [data-component="ActionList.Item"]:has(img[src^="https://github.githubassets.com/assets/github-copilot-app-"])
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/issues/new (New issue page)
+! "Write with Copilot" below issue description (No longer used?)
+! * Doesn't always appear. May be limited to issues from repository owner?
+! * The end of class name changed from "__RL1TZUq" to "__eCAAR". Is it dynamic?
+github.com##.Footer-module__footerButtonWrapper__RL1TZUq
+github.com##.Footer-module__footerButtonWrapper__eCAAR
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/pull/13 (Pull request)
+! "Copilot" promo when adding reviewers via gear icon
+github.com##[partial-name="copilot-assisted-review-upsell"]
+! "Request review from Copilot" (enterprise only)
+github.com##.css-truncate > div:has([data-assignee-name="Copilot"])
+! Suggested Reviewer Dropdown: Copilot (enterprise only)
+github.com##+js(json-edit-fetch-response, $.suggestions[?@.login=="Copilot"])
+! Ask Copilot button above comment box (enterprise only)
+github.com###copilot-md-menu-anchor-new_comment_field
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/pull/13/changes (Viewing changed files of a pull request)
+! - Classic page
+! "Ask Copilot" button next to "Review" button
+github.com##[partial-name="copilot-code-chat"]
+! "Ask Copilot about this file diff" icon that appears when hovering over diff (classic page)
+github.com##.DiffLinesMenu-module__diff-button-container__vsLlS:has([data-testid="more-copilot-button"])
+! "Ask Copilot about this diff" in action menu (...)
+github.com##[data-target="copilot-diff-entry.menuItemsSlot"]
+
+! - New experience page
+! Copilot panel button
+github.com##.flex-items-center:has(> [data-component="IconButton"] > .octicon-copilot)
+! File header - "Ask about this diff" button
+github.com##[data-testid="copilot-diff-explain-button"]
+
+! -- https://github.com/Stevoisiak/Stevos-AI-Blocklist/commit/0a4ba065e2b4e5b5ee60b23e6d01621561343af4 (Viewing commit)
+! "Ask about this diff" and "Copilot" options in ... and ▾ menu
+! * Use :remove() to fix arrow key navigation.
+github.com##[role="menuitem"]:has(.octicon-copilot)
+github.com##[role="menuitem"]:has(.octicon-copilot):remove()
+! Extra dividers in both menus
+github.com##[data-component="ActionList.Divider"]:last-child
+github.com##[data-component="ActionList.Divider"] + [data-component="ActionList.Divider"]
+
+! -- https://github.com/zloirock/core-js/actions/runs/22272347580/job/64429009933 (Failed workflow job)
+! "Explain error" button
+github.com##[data-test-id="copilot-actions-chat-button"]
+
+! -- https://github.com/search?q=python&type=repositories (Search)
+! Left sidebar - Filter by AI resources
+github.com##[data-testid="nav-item-ai_resources"]
+
+! -- https://github.com/ (logged out)
+! Download GitHub Copilot app button
+github.com##[class^="Primer_Brand__Button-module__Button___"][href="/features/ai/github-app"]
+
+! -- https://github.com/home (landing page)
+! Try Copilot button (No longer used?)
+github.com##.CtaForm-secondaryAction[href="/github-copilot/pro"]
+! Navbar - Platform - "AI Code Creation" section
+github.com##nav li:has(> div[class^="group__"]):has([href="https://github.com/features/copilot"]):has([href="https://github.com/features/ai/github-app"]):has([href="https://github.com/mcp"])
+! Navbar - Resources - AI
+github.com##nav li:has(> [href="https://github.com/resources/articles?topic=ai"][class^="Primer_Brand__Link-module__Link___"])
+! Navbar - Enterprise - Copilot for Business
+github.com##nav li:has(> [href="https://github.com/features/copilot/copilot-business"][class^="Primer_Brand__Link-module__Link___"])
+! "Try GitHub Copilot free" button (No longer used?)
+github.com##.Primer_Brand__Button-module__Button___lDruK[href="/github-copilot/pro"]
+! Footer items
+github.com##[aria-labelledby="footer-title-platform"] li:has([href="/features/copilot"])
+github.com##[aria-labelledby="footer-title-platform"] li:has(> [href="/features/ai"])
+github.com##[aria-labelledby="footer-title-ecosystem"] li:has(> [href="/mcp"])
+
+! -- https://github.com/apps/desktop
+! Header banner for GitHub Copilot app
+github.com##global-banner#desktop_copilot_app
+
+! -- https://cli.github.com/
+! Header banner for GitHub Copilot CLI
+cli.github.com##.announcement-banner[href="https://github.com/features/copilot/cli"]
+! Navbar link for Copilot CLI
+cli.github.com##nav [href="https://github.com/features/copilot/cli"]
+
+! -- https://support.github.com/
+! Header - Copilot button
+support.github.com##[data-fs="copilot_chat_nav"]
+! "Need instant help?" Copilot suggestion after searching
+support.github.com##.icXpMNcCnhao54vzcHSi:has(.prc-Flash-Flash-q6HW0)
