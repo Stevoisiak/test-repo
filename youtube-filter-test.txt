@@ -1,0 +1,100 @@
+! Title: YouTube mobile filter test
+
+! -- https://www.youtube.com/watch?v=j9gZYYOIG-M (Video page)
+! "Ask Questions" in description
+youtube.com##yt-video-description-youchat-section-view-model
+! AI Summary in description
+www.youtube.com###video-summary
+m.youtube.com##ytm-expandable-metadata-renderer:has(.expandableMetadataRendererCollapsedLeftSectionSummary)
+! "Ask" button below video
+www.youtube.com##yt-button-view-model:has(> .you-chat-entrypoint-button)
+www.youtube.com##.you-chat-entrypoint-button
+! * Overflow ... menu if window size is too small
+www.youtube.com##ytd-menu-service-item-renderer:has([d^="M480-80q0-83-31.5-156T363-363q-54-54"])
+! * Currently broken on mobile. See https://github.com/Stevoisiak/Stevos-AI-Blocklist/issues/335
+! m.youtube.com##.you-chat-entrypoint-button
+! Floating "Ask about this video" button over video
+www.youtube.com##.ytp-suggested-action-badge[aria-label="Ask about this video"]
+! (mobile) "Summarize the video" bar when description is open
+m.youtube.com##.engagement-panel-section-list-footer-wrapper
+
+! Auto-dubbed audio languages
+! * Switch to non-dubbed audio language automatically. Removes audio-track submenu from settings if
+!   only one non-AI audio option exists. Does not work when loading videos directly from a URL.
+! * Targets response from 'https://www.youtube.com/youtubei/v1/get_watch'
+! * Filter by paintboth1234 (https://www.reddit.com/r/uBlockOrigin/comments/1npyxsc/comment/ng4kmje/)
+!#if ext_ublock
+www.youtube.com##+js(json-edit, v2:$..adaptiveFormats[?@.audioTrack.isAutoDubbed])
+www.youtube.com##+js(json-edit-xhr-response, v2:$..adaptiveFormats[?@.audioTrack.isAutoDubbed], propsToMatch, /youtubei)
+www.youtube.com##+js(json-edit-fetch-response, v2:$..adaptiveFormats[?@.audioTrack.isAutoDubbed], propsToMatch, /youtubei)
+! Would fix filtering on initial URL load, but causes conflicts
+! (See https://github.com/uBlockOrigin/uBlock-issues/issues/4187)
+! www.youtube.com##+js(edit-object-on-setter, ytInitialPlayerResponse, $..adaptiveFormats[?@.audioTrack.isAutoDubbed])
+!#else
+! * Alternate filter for AdGuard support
+www.youtube.com#%#//scriptlet('json-prune', '$..adaptiveFormats[?@.audioTrack.isAutoDubbed]')
+!#endif
+! * Backup to remove auto-dub menu options when video loaded directly via URL or trusted filters are disabled in AdGuard.
+!   This will not prevent the auto-dubbed audio from playing as the default selection.
+www.youtube.com##.ytp-menuitem-section-header
+www.youtube.com##.ytp-menuitem-section-header ~ .ytp-menuitem
+
+! -- https://www.youtube.com/watch?v=oh5p5f5_-7A
+! Block AI upscaled "Super Resolution" quality options
+! * May not work if video is loaded directly from URL
+!#if ext_ublock
+www.youtube.com##+js(json-edit, v2:$..paygatedQualitiesMetadata.qualityDetails[?@.key=="1080p"];$..adaptiveFormats[?@.qualityLabel=="1080p"])
+www.youtube.com##+js(json-edit, v2:$..paygatedQualitiesMetadata.qualityDetails[?@.key=="720p"];$..adaptiveFormats[?@.qualityLabel=="720p"])
+! Would fix filtering on initial URL load, but causes conflicts
+! (See https://github.com/uBlockOrigin/uBlock-issues/issues/4187)
+! www.youtube.com##+js(edit-object-on-setter, ytInitialPlayerResponse, $..paygatedQualitiesMetadata.qualityDetails[?@.key=="1080p"];$..adaptiveFormats[?@.qualityLabel=="1080p"])
+! www.youtube.com##+js(edit-object-on-setter, ytInitialPlayerResponse, $..paygatedQualitiesMetadata.qualityDetails[?@.key=="720p"];$..adaptiveFormats[?@.qualityLabel=="720p"]
+!#else
+www.youtube.com##+js(json-prune, $[?..paygatedQualitiesMetadata.qualityDetails[?.key=="1080p"]]..adaptiveFormats[?.qualityLabel=="1080p"])
+www.youtube.com##+js(json-prune, $[?..paygatedQualitiesMetadata.qualityDetails[?.key=="720p"]]..adaptiveFormats[?.qualityLabel=="720p"])
+!#endif
+
+! - Automatic video chapters
+! Method 1: JSON
+! * Playback bar chapter segments
+m.youtube.com,www.youtube.com##+js(json-edit, $..[?@.playerBar.multiMarkersPlayerBarRenderer.visibleOnLoad.key=="AUTO_CHAPTERS"])
+! * "In this video" sidebar chapters + backup for playback bar
+www.youtube.com##+js(json-edit, $..[?@.panelIdentifier=="engagement-panel-macro-markers-auto-chapters"].content)
+m.youtube.com##+js(json-edit, $..[?@.panelIdentifier=="engagement-panel-macro-markers-auto-chapters"])
+! * Chapter cards in description
+m.youtube.com##+js(json-edit, $..[?@.horizontalCardListRenderer.header.richListHeaderRenderer.navigationButton.buttonRenderer.command.commandExecutorCommand.commands[2].engagementPanelHeaderShowNavigationButtonCommand.targetId=="engagement-panel-macro-markers-auto-chapters"])
+! * Alt for chapter card in description (Seen on https://m.youtube.com/watch?v=1K55xVb6qhY)
+m.youtube.com##+js(json-edit, $..[?@.horizontalCardListRenderer.header.richListHeaderRenderer.navigationButton.buttonRenderer.command.commandExecutorCommand.commands[0].updateEngagementPanelContentCommand.contentSourcePanelIdentifier.tag=="engagement-panel-macro-markers-auto-chapters"])
+
+! Method 2: CSS
+! Partially based on https://github.com/moocj/yt-remove-ai-chapters
+! TODO: Remove segments on playback bar
+! * Player - Chapter tooltips when hovering progress bar
+www.youtube.com##.watch-root-element:has([target-id="engagement-panel-macro-markers-auto-chapters"]) .ytp-tooltip-progress-bar-pill-title
+! * Player - Chapter near video time 
+www.youtube.com##.watch-root-element:has([target-id="engagement-panel-macro-markers-auto-chapters"]) .ytp-chapter-container
+! * Description - Chapter cards
+www.youtube.com##.watch-root-element:has([target-id="engagement-panel-macro-markers-auto-chapters"]) [modern-chapters]
+! * Sidebar panel - Chapter tab (Not covered by JSON filters)
+www.youtube.com##.watch-root-element:has([target-id="engagement-panel-macro-markers-auto-chapters"]) .ytChipBarViewModelChipWrapper:has(button[aria-label="Chapters"][aria-selected="false"])
+! ** Hide all tabs if only 1 is left
+www.youtube.com##.watch-root-element:has([target-id="engagement-panel-macro-markers-auto-chapters"]) chip-bar-view-model:has(button[aria-label="Chapters"][aria-selected="false"]):has(.ytChipBarViewModelChipWrapper:last-child:nth-child(2))
+! * Sidebar panel - Transcript chapter headers
+!   Note: Sometimes transcript auto-chapters appear without a chapters section (https://www.youtube.com/watch?v=LeFPryVXFwQ)
+www.youtube.com###panels:not(:has([target-id="engagement-panel-macro-markers-description-chapters"])) timeline-chapter-view-model
+
+! -- https://m.youtube.com/watch?v=oh5p5f5_-7A (mobile)
+! "Ask" slide in comment carousel below video
+! * Does not work on AdGuard for iOS
+m.youtube.com##+js(json-edit, $..carouselTitles[?@.carouselTitleViewModel.teaserType=="WATCH_UI_TEASER_TYPE_CONVERSATIONAL_BOT"])
+m.youtube.com##+js(json-edit, $..carouselItems[?@.carouselItemViewModel.teaserType=="WATCH_UI_TEASER_TYPE_CONVERSATIONAL_BOT"])
+
+! -- Livestream
+! Chat summary
+www.youtube.com##yt-live-chat-banner-manager:has(yt-live-chat-banner-chat-summary-renderer)
+
+! -- Search results
+! Video summary infocard (https://www.youtube.com/results?search_query=New+Frame+Plus+The+best+game+animation+of+2020)
+www.youtube.com##ytd-expandable-metadata-renderer[has-video-summary]
+! "Ask YouTube" in video types at top of search results
+www.youtube.com##[chip-style="STYLE_AI_MODE_CHIP"]
