@@ -1,18 +1,52 @@
 ! Title: YouTube mobile filter test
 
+! === YouTube ===
+! Search bar (includes backup cosmetic filters)
+! * Ask YouTube button
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_mode_searchbox_entrypoint, false)
+www.youtube.com##.ytSearchboxComponentInputBox > [client-ve-type]
+www.youtube.com##.ytSearchboxComponentActions > .ytSearchboxComponentActionsButton[client-ve-type]
+! * "Search or ask a question" placeholder text
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_searchbox_ux, false)
+! * Autocomplete suggestions
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_mode_suggest_client, false)
+www.youtube.com##.ytSearchboxComponentAiSuggestionsContainer
+! * "Ask YouTube" autocomplete suggestions on initial focus
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_suggest_web, false)
+www.youtube.com##div:has(> .ytSearchboxComponentSuggestionsHeader)
+! * Don't shift searchbar upwards when focused
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_searchbox_client_changes, false)
+! * Don't darken background when search bar is focused
+www.youtube.com##+js(set-constant, ytcfg.data_.EXPERIMENT_FLAGS.enable_ai_search_web_m0_fixes, false)
+
+! -- https://www.youtube.com/ (Homepage - logged in)
+! "Your custom home" chip
+www.youtube.com##yt-chip-cloud-chip-renderer.ytd-feed-filter-chip-bar-renderer:has(.ytChipShapeStartIconPadding)
+! Custom feed chip
+www.youtube.com#?##chip-shape-container:has-text(Your custom feed)
+! * Experiment from https://www.youtube.com/new
+www.youtube.com#?#yt-chip-cloud-chip-renderer:has-text(Add Custom Feed)
+! "Ask for videos any way you like"
+www.youtube.com##ytd-talk-to-recs-flow-renderer
+
 ! -- https://www.youtube.com/watch?v=j9gZYYOIG-M (Video page)
 ! "Ask Questions" in description
 youtube.com##yt-video-description-youchat-section-view-model
 ! AI Summary in description
 www.youtube.com###video-summary
 m.youtube.com##ytm-expandable-metadata-renderer:has(.expandableMetadataRendererCollapsedLeftSectionSummary)
+
 ! "Ask" button below video
 www.youtube.com##yt-button-view-model:has(> .you-chat-entrypoint-button)
 www.youtube.com##.you-chat-entrypoint-button
 ! * Overflow ... menu if window size is too small
 www.youtube.com##ytd-menu-service-item-renderer:has([d^="M480-80q0-83-31.5-156T363-363q-54-54"])
-! * Currently broken on mobile. See https://github.com/Stevoisiak/Stevos-AI-Blocklist/issues/335
-! m.youtube.com##.you-chat-entrypoint-button
+! * Mobile
+!   Hide with CSS styles to try and avoid buttons getting hidden. See https://github.com/Stevoisiak/Stevos-AI-Blocklist/issues/335
+m.youtube.com##.you-chat-entrypoint-button {position: absolute; left: -100px !important; pointer-events: none !important; opacity: 0 !important}
+! * Ask in overflow menu (...). Occurs on user-uploaded video
+m.youtube.com##yt-list-item-view-model:has([d^="M1 12c6.075 0 11 4.925 11 11 0-6.075"])
+
 ! Floating "Ask about this video" button over video
 www.youtube.com##.ytp-suggested-action-badge[aria-label="Ask about this video"]
 ! (mobile) "Summarize the video" bar when description is open
